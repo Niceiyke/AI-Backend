@@ -59,9 +59,14 @@ def chat_pdf(text:PDFCHAT):
 def chat(message:Chat):
     load_dotenv()
 
+    # LangChain chat models expect a list of BaseMessage objects, but the
+    # Pydantic model currently accepts simple strings. Convert the raw
+    # strings to HumanMessage instances so the model receives the format it
+    # expects and avoids runtime errors when clients send plain text turns.
     llm=ChatOpenAI(temperature=0.6)
-    print("message:",message.message)
-    response=llm.predict_messages(messages=message.message)
+    formatted_messages=[HumanMessage(content=msg) for msg in message.message]
+
+    response=llm.predict_messages(messages=formatted_messages)
     return response
 
 @app.post("/api/translate")
